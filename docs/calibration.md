@@ -24,6 +24,9 @@ Each was made in one of four ways:
 | From notes | Written from rough notes that Claude made of the passage | AI | human |
 | Fully AI | Written from the thesis title and the kind of section only | AI | AI |
 
+Proofreading changed a median of 3% of the wording (0.2% to 8%), and polishing 30% (14% to 70%). This is measured word
+by word between the two versions, for the Claude versions.
+
 The texts belong to the theses' authors, so they are not in this repository, and neither are the AI versions
 or the judge's replies, which quote them.
 

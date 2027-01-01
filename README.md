@@ -61,11 +61,31 @@ A scanned PDF needs OCR first.
   institution's rules.
 - **Look at the pattern, not at one flag.** The error rates are per passage, and a dissertation has dozens of
   passages. What matters is the share that is flagged, and where those passages sit.
-- **Having AI polish the wording is enough to be flagged.** In the calibration, AI-polished passages were
-  flagged for wording almost every time, but AI-proofread ones were not. Whether polishing is allowed is for the
-  institution to say.
+- **AI polishing is usually enough to be flagged for wording. AI proofreading usually is not.** See below.
 - **The reasons can be wrong.** They are a model's opinion. IdeaLens's authors checked the explanations of
   their own model and found 9% of the evidence items false. Nobody has measured this for the judge used here.
+
+## Proofreading or polishing?
+
+- **Proofreading** corrects spelling, grammar and punctuation, and leaves correct sentences alone. The sentences are
+  still the author's. In the calibration it changed about 3% of the wording, and none of the 19 test passages was flagged
+  (1 of 26 was among the passages used to set the cutoffs).
+- **Polishing** rewrites sentences so that they read better, but keeps the points, facts and citations. Most of the
+  sentences are then the AI's. It changed about 30% of the wording, and 65 of the 66 test passages were flagged for
+  wording. None was flagged for ideas.
+
+What counts is what the AI did, not what it was asked to do: a request to "proofread" can come back rewritten.
+Whether either is allowed, and what must be declared, is for the institution to say.
+
+## Skill for AI agents
+
+[`.claude/skills/railmark-loupe/SKILL.md`](.claude/skills/railmark-loupe/SKILL.md) teaches Claude Code, or another
+agent that reads skills, to run the tool and explain its report, including the difference above. To install it:
+
+```bash
+mkdir -p ~/.claude/skills
+cp -r .claude/skills/railmark-loupe ~/.claude/skills/    # from a clone of this repository
+```
 
 ## How well it works
 
