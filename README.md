@@ -14,11 +14,11 @@ or a supervisor working with them, looks at a draft before someone else does.
 1. Takes the running prose out of the PDF. It leaves out the title block, front matter, tables, references and
    appendices.
 2. Splits the prose into passages of about 700 words.
-3. Asks Claude to judge two things separately for each passage: the **wording** (who wrote these sentences?)
-   and the **ideas** (who chose these claims and this structure?). It uses the prompt of
+3. Asks a judge, Claude Opus 5.5 or GPT-6.2 Sol, about two things separately for each passage: the **wording** (who
+   wrote these sentences?) and the **ideas** (who chose these claims and this structure?). It uses the prompt of
    [IdeaLens 2](https://github.com/miyyer/IdeaLens-2), plus a request for a score from 0 to 100 for each.
-4. Flags a passage when a score reaches the cutoff: 16 for wording, 23 for ideas. The cutoffs come from theses
-   written before ChatGPT, see [Calibration](docs/calibration.md).
+4. Flags a passage when a score reaches the judge's cutoff. Each judge has its own, set on theses written before
+   ChatGPT, see [Which judge?](#which-judge) and [Calibration](docs/calibration.md).
 5. Writes two files:
    - `<name>-marked.pdf`, a copy with the findings marked. Yellow highlights are about wording, blue ones about
      ideas, and a note marks the start of each flagged passage. Each comment gives the judge's reason.
@@ -31,7 +31,10 @@ You need:
 - Python 3.10 or later
 - [RailMark](https://github.com/sjvrensburg/railmark#install)
 - `pdftotext`, from poppler (`dnf install poppler-utils`, `apt install poppler-utils` or `brew install poppler`)
-- [Claude Code](https://claude.com/claude-code), logged in to an account that can use Claude Opus 5.5
+- For a judge, one of these:
+  - [Claude Code](https://claude.com/claude-code), logged in to an account that can use Claude Opus 5.5 (the default)
+  - an OpenAI API key with credit, in the environment variable `OPENAI_API_KEY`. A ChatGPT subscription does not
+    include API credit.
 
 Then, with [uv](https://docs.astral.sh/uv/) (or the same with `pipx install`):
 
@@ -46,19 +49,40 @@ It has been used on Linux only.
 ```bash
 railmark-loupe dissertation.pdf --dry-run    # which passages would be checked; sends nothing
 railmark-loupe dissertation.pdf -o out/      # writes out/report.md and out/dissertation-marked.pdf
+railmark-loupe dissertation.pdf -o out-sol/ --judge sol    # the same, with GPT-6.2 Sol
 ```
 
-Each passage is one Claude request, and counts against your plan or API credit. Finished passages are kept in
+Each passage is one request, and counts against your Claude plan or your API credit. Finished passages are kept in
 `out/scores.jsonl`, so if a run stops, run the same command again. That file and the report quote the
 document, so treat them with the same care as the document itself.
 
 A scanned PDF needs OCR first.
 
+## Which judge?
+
+| | `--judge opus` (default) | `--judge sol` |
+|---|---|---|
+| Model | Claude Opus 5.5 | GPT-6.2 Sol |
+| The text goes to | Anthropic, through Claude Code | OpenAI, through its API |
+| Flagged from | wording 16, ideas 23 | wording 36, ideas 35 |
+| Wrongly flagged in the test | wording 0 of 169, ideas 0 of 271 | wording 2 of 169, ideas 1 of 271 |
+| AI caught in the test | wording 141 of 142, ideas 38 of 40 | wording 133 of 142, ideas 40 of 40 |
+| Cost | your Claude plan or API credit | about 1 US cent per passage in January 2027 |
+
+Opus is better at spotting light AI polishing. Where polishing had changed under 30% of the words, Opus flagged 29 of
+29 test passages and Sol 20 of 29. Otherwise, choose the company you are content to send the text to.
+
+**Don't compare the scores of the two judges.** Sol gives everything higher scores, which is why its cutoffs are higher.
+There is no option for other models, because each needs its own calibration. Three that were tried, two from DeepSeek
+and a compressed Qwen 4 on a local computer, were not reliable enough, see [Calibration](docs/calibration.md#models-that-were-not-good-enough).
+
 ## Before you use it on someone's work
 
-- **Get the author's permission.** The text is sent to Anthropic. Whether it may be used for training depends
-  on the account, so check your [privacy settings](https://claude.ai/settings/data-privacy-controls) and your
-  institution's rules.
+- **Get the author's permission.** The text is sent to Anthropic, or to OpenAI with `--judge sol`, so name the right one
+  when you ask. For Anthropic, whether it may be used for training depends on the account, so check your
+  [privacy settings](https://claude.ai/settings/data-privacy-controls). OpenAI
+  [says](https://developers.openai.com/api/docs/guides/your-data) that it does not train on API data by default, and
+  that it keeps logs for up to 30 days. Check your institution's rules too.
 - **Look at the pattern, not at one flag.** The error rates are per passage, and a dissertation has dozens of
   passages. What matters is the share that is flagged, and where those passages sit.
 - **AI polishing is usually enough to be flagged for wording. AI proofreading usually is not.** See below.
@@ -68,11 +92,11 @@ A scanned PDF needs OCR first.
 ## Proofreading or polishing?
 
 - **Proofreading** corrects spelling, grammar and punctuation, and leaves correct sentences alone. The sentences are
-  still the author's. In the calibration it changed about 3% of the wording, and none of the 19 test passages was flagged
-  (1 of 26 was among the passages used to set the cutoffs).
+  still the author's. In the calibration it changed about 3% of the wording. Of the 19 test passages, Opus flagged
+  none and Sol flagged 2. Among the 26 used to set the cutoffs, each flagged 1.
 - **Polishing** rewrites sentences so that they read better, but keeps the points, facts and citations. Most of the
-  sentences are then the AI's. It changed about 30% of the wording, and 65 of the 66 test passages were flagged for
-  wording. None was flagged for ideas.
+  sentences are then the AI's. It changed about 30% of the wording. Of the 66 test passages, Opus flagged 65
+  for wording and Sol 57. Neither flagged any for ideas.
 
 What counts is what the AI did, not what it was asked to do: a request to "proofread" can come back rewritten.
 Whether either is allowed, and what must be declared, is for the institution to say.
@@ -89,7 +113,7 @@ cp -r .claude/skills/railmark-loupe ~/.claude/skills/    # from a clone of this 
 
 ## How well it works
 
-On 150 test theses that played no part in setting the cutoffs:
+On 150 test theses that played no part in setting the cutoffs, with the default judge, Opus:
 
 | | Wrongly flagged | AI caught |
 |---|---:|---:|
@@ -97,7 +121,7 @@ On 150 test theses that played no part in setting the cutoffs:
 | Ideas | 0 of 271 | 38 of 40 |
 
 With these counts, the true rate of wrong flags could still be as high as 1.8% of passages for wording and 1.1%
-for ideas (95% upper bounds). The AI passages came from Claude, apart from a few from GPT, and nothing was done to
+for ideas (95% upper bounds). For Sol, they could be as high as 3.7% and 1.7%. The AI passages came from Claude, apart from a few from GPT, and nothing was done to
 disguise them. [Calibration](docs/calibration.md) has the method, the full table and what was not tested.
 
 Known limits:
@@ -142,7 +166,7 @@ Rajendhran and co-authors. If you use this tool in research, please cite their w
 ```
 
 This project does not use IdeaLens's own models, which are fine-tuned for the task. It gives their prompt to
-Claude Opus 5.5, so its results say nothing about how well theirs work. It is not affiliated with the authors
+Claude Opus 5.5 or GPT-6.2 Sol, so its results say nothing about how well theirs work. It is not affiliated with the authors
 of IdeaLens, and they have not endorsed it.
 
 ## Development

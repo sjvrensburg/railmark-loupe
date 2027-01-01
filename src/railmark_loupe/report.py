@@ -1,17 +1,17 @@
 """The Markdown report."""
 
-from .judge import CUTOFFS
+from .judge import AXES
 
 
 def _share(some, total):
     return f"{some} of {total} ({some / max(1, total):.0%}) passages"
 
 
-def write(name, passages, left_out, lost):
+def write(name, passages, left_out, lost, judge):
     scored = [p for p in passages if not p.failed]
     failed = [p for p in passages if p.failed]
     flagged = [p for p in scored if p.reasons]
-    n = {axis: sum(axis in p.reasons for p in scored) for axis in CUTOFFS}
+    n = {axis: sum(axis in p.reasons for p in scored) for axis in AXES}
     lines = [
         f"# AI-likeness check: {name}",
         "",
@@ -20,6 +20,9 @@ def write(name, passages, left_out, lost):
         f"- **Checked:** {sum(p.words for p in scored)} words of running prose in {len(scored)} passages. "
         f"Not checked: {left_out} words in stretches that were too short or too broken (tables, equations, "
         "lists), plus front matter and references.",
+        f"- **Judge:** {judge.name}, from {judge.company}. Flagged from {judge.cutoffs['wording']} for wording and "
+        f"{judge.cutoffs['ideas']} for ideas. Don't compare the scores with those of another judge. "
+        f"In a test on 150 other theses, {judge.tested}",
     ]
     if technical := sum(p.technical for p in scored):
         lines.append(

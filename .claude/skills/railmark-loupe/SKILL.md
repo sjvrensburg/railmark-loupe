@@ -20,26 +20,35 @@ seem, and marks the flagged ones in a copy of the PDF. It is a companion to
 
 ## Before you run it
 
-1. **Permission.** The document's text is sent to Anthropic. If the user is not the author, ask whether the
-   author has agreed. Don't run it until they say yes. `--dry-run` sends nothing, so it is always safe.
+1. **Permission.** The document's text is sent to the company behind the judge: Anthropic by default, OpenAI with
+   `--judge sol`. If the user is not the author, ask whether the author has agreed to that company. Don't run it
+   until they say yes. `--dry-run` sends nothing, so it is always safe.
 2. **Purpose.** If the user wants to use the result to accuse or penalise someone, say that the tool is not
    fit for that, and why: it gives a model's impression, and its error rates were measured on a limited set of texts.
 3. **Programs.** `railmark-loupe --version` must work. If it is missing, offer to install it:
    ```bash
    uv tool install git+https://github.com/sjvrensburg/railmark-loupe    # or: pipx install git+...
    ```
-   It also needs `railmark`, `pdftotext` (poppler) and a logged-in `claude`. The
+   It also needs `railmark`, `pdftotext` (poppler) and, for the judge, a logged-in `claude` or, with `--judge sol`, an
+   OpenAI API key in `OPENAI_API_KEY`. Never ask the user to paste the key into the chat. The
    [README](https://github.com/sjvrensburg/railmark-loupe#install) has the details.
+
+## Choose the judge
+
+Use the default, Claude Opus 5.5, unless the user prefers OpenAI or has no Claude account. `--judge sol` uses GPT-6.2
+Sol. Tell the user that Sol can miss light AI polishing, and that the scores of the two judges can't be compared.
+Don't switch judges to get a nicer result. No other models can be used: each needs its own calibration.
 
 ## Run it
 
 ```bash
 railmark-loupe draft.pdf --dry-run      # passages, pages and coverage; sends nothing
 railmark-loupe draft.pdf -o out/        # out/report.md and out/draft-marked.pdf
+railmark-loupe draft.pdf -o out-sol/ --judge sol    # the same, with GPT-6.2 Sol through OpenAI
 ```
 
-1. Do the dry run first. Tell the user how many passages will be checked, since each is one Claude Opus
-   request on their plan. Look at the start of passage 1: if it shows a title, a name or a date, warn the user, because
+1. Do the dry run first. Tell the user how many passages will be checked, since each is one request
+   on their Claude plan or, with Sol, about 1 US cent of API credit. Look at the start of passage 1: if it shows a title, a name or a date, warn the user, because
    those can raise the scores.
 2. Run it in full. If it stops, run the same command again: finished passages are kept in `out/scores.jsonl`.
 3. If it says the PDF looks like a scan, the PDF needs OCR first.
@@ -58,10 +67,12 @@ The report and `scores.jsonl` quote the document. Don't upload, publish or commi
 
 Each passage gets two scores from 0 to 100. Higher means more AI-like.
 
-| | The question it asks | Flagged from |
-|---|---|---:|
-| **Wording** (yellow) | Who wrote these sentences? | 16 |
-| **Ideas** (blue) | Who chose these claims, examples and this structure? | 23 |
+| | The question it asks | Flagged from: Opus | Sol |
+|---|---|---:|---:|
+| **Wording** (yellow) | Who wrote these sentences? | 16 | 36 |
+| **Ideas** (blue) | Who chose these claims, examples and this structure? | 23 | 35 |
+
+The report names the judge that was used.
 
 - A score is the judge's own estimate, not a measured probability. A score of 30 does not mean that 30% of the
   passage is AI, or that there is a 30% chance of AI.
@@ -74,7 +85,7 @@ Each passage gets two scores from 0 to 100. Higher means more AI-like.
 ## Proofreading or polishing?
 
 Explain this whenever wording is flagged, or when the user asks. It is the difference that matters most to
-students, because **polishing nearly always gets flagged and proofreading almost never does**.
+students, because **polishing is usually flagged and proofreading rarely is**.
 
 | | AI proofreading | AI polishing |
 |---|---|---|
@@ -82,8 +93,9 @@ students, because **polishing nearly always gets flagged and proofreading almost
 | A typical request | "Fix the language errors in this text and change nothing else." | "Improve the academic writing of this section." |
 | Whose sentences are they afterwards? | The author's | Mostly the AI's |
 | Wording changed in the calibration | About 3%, never more than 8% | About 30%, never less than 14% |
-| Flagged for wording in the test | 0 of 19 passages | 65 of 66 passages |
-| Flagged for ideas in the test | 0 of 19 | 0 of 66 |
+| Flagged for wording in the test, Opus | 0 of 19 passages | 65 of 66 passages |
+| Flagged for wording in the test, Sol | 2 of 19 passages | 57 of 66 passages |
+| Flagged for ideas in the test, both | 0 of 19 | 0 of 66 |
 
 An example, made up for this page:
 
@@ -93,7 +105,9 @@ An example, made up for this page:
 
 Points to get across:
 
-- Proofreading is not a guarantee: among the passages used to set the cutoffs, 1 of 26 proofread ones was flagged.
+- Proofreading is not a guarantee: among the passages used to set the cutoffs, each judge flagged 1 of 26 proofread ones.
+- No flag is not a guarantee either: Sol missed 9 of the 29 test passages where polishing had changed under 30% of
+  the words. Opus missed none of those.
 - What counts is what the AI did, not what the user asked for. A request to "proofread" can still come back
   rewritten. To find out, compare the two versions: if sentences that were already correct have changed, it was polishing.
 - Nothing between 8% and 14% changed was tested, so there is no sharp line.

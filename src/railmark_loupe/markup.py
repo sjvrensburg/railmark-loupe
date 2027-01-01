@@ -4,14 +4,13 @@ import json
 import re
 import subprocess
 
-from .judge import CUTOFFS
 from .passages import _letters
 
 AUTHOR = "AI-likeness check"
 COLORS = {"wording": "#FFFF00", "ideas": "#0066FF"}
 
 
-def entries(passages, index):
+def entries(passages, index, judge):
     """One note at the start of each flagged passage, and a highlight for each piece of evidence."""
     plan = []
     for p in passages:
@@ -24,9 +23,9 @@ def entries(passages, index):
                 type="note",
                 author=AUTHOR,
                 comment=f"This passage (about {p.words} words from here) may read as AI-written to an examiner: "
-                f"{' and '.join(p.reasons)}. Wording {p.wording:.0f}/100 (flagged from {CUTOFFS['wording']}), "
-                f"ideas {p.ideas:.0f}/100 (flagged from {CUTOFFS['ideas']}). The highlights show what gave that "
-                "impression. This is an impression, not proof.",
+                f"{' and '.join(p.reasons)}. Wording {p.wording:.0f}/100 (flagged from {judge.cutoffs['wording']}), "
+                f"ideas {p.ideas:.0f}/100 (flagged from {judge.cutoffs['ideas']}), judged by {judge.name}. "
+                "The highlights show what gave that impression. This is an impression, not proof.",
             )
         )
         for e in p.evidence:
