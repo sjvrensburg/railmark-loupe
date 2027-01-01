@@ -67,7 +67,7 @@ A scanned PDF needs OCR first.
 | Flagged from | wording 16, ideas 23 | wording 36, ideas 35 |
 | Wrongly flagged in the test | wording 0 of 169, ideas 0 of 271 | wording 2 of 169, ideas 1 of 271 |
 | AI caught in the test | wording 141 of 142, ideas 38 of 40 | wording 133 of 142, ideas 40 of 40 |
-| Cost | your Claude plan or API credit | about 1 US cent per passage in January 2027 |
+| Cost | your Claude subscription or API credit, [see below](#subscription-or-api-key) | about 1 US cent per passage in January 2027 |
 
 Opus is better at spotting light AI polishing. Where polishing had changed under 30% of the words, Opus flagged 29 of
 29 test passages and Sol 20 of 29. Otherwise, choose the company you are content to send the text to.
@@ -75,6 +75,17 @@ Opus is better at spotting light AI polishing. Where polishing had changed under
 **Don't compare the scores of the two judges.** Sol gives everything higher scores, which is why its cutoffs are higher.
 There is no option for other models, because each needs its own calibration. Three that were tried, two from DeepSeek
 and a compressed Qwen 4 on a local computer, were not reliable enough, see [Calibration](docs/calibration.md#models-that-were-not-good-enough).
+
+### Subscription or API key?
+
+- **Opus** uses whatever account Claude Code uses, also when another agent starts the tool. If you logged in with a
+  Claude subscription, each passage counts towards its usage limits. But if `ANTHROPIC_API_KEY` is set in the
+  environment, Claude Code [uses that key instead](https://code.claude.com/docs/en/authentication#authentication-precedence),
+  without asking, and you pay per token. To use your subscription, run `unset ANTHROPIC_API_KEY` first.
+  `claude auth status` shows the account in use.
+- **Sol** always uses the key in `OPENAI_API_KEY` and is paid from your API credit, never from a ChatGPT subscription.
+
+If Claude Code is set up to use a cloud provider, such as Amazon Bedrock, the text goes to that provider.
 
 ## Before you use it on someone's work
 
