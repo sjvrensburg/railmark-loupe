@@ -3,7 +3,7 @@ message: "If you use this software, please cite it, and please also cite the Ide
 type: software
 title: "railmark-loupe"
 abstract: "A companion to RailMark that shows authors which passages of a draft may read as AI-written, and why."
-version: 0.1.0
+version: 0.2.0
 date-released: 2027-01-01
 license: [MIT, Apache-2.0]
 repository-code: "https://github.com/sjvrensburg/railmark-loupe"
