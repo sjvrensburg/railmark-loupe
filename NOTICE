@@ -1,0 +1,14 @@
+railmark-loupe
+Copyright (c) 2026-2027 Stefan Janse van Rensburg. MIT licence, see LICENSE.
+
+This project includes the system prompt of IdeaLens 2, by Rishanth Rajendhran and co-authors:
+
+  src/railmark_loupe/idealens_prompt.txt
+  Source: "system" in models/mini.json, https://github.com/miyyer/IdeaLens-2
+  Licence: Apache License 2.0, see LICENSES/Apache-2.0.txt
+
+That file is an unmodified copy of the prompt text. At run time, src/railmark_loupe/judge.py adds
+three lines to it that ask for two scores from 0 to 100. Those lines are not part of IdeaLens.
+
+No IdeaLens model weights or data are included or used. This project is not affiliated with the
+authors of IdeaLens, and they have not endorsed it.

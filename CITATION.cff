@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it, and please also cite the IdeaLens papers listed under references."
+type: software
+title: "railmark-loupe"
+abstract: "A companion to RailMark that shows authors which passages of a draft may read as AI-written, and why."
+version: 0.1.0
+date-released: 2027-01-01
+license: [MIT, Apache-2.0]
+repository-code: "https://github.com/sjvrensburg/railmark-loupe"
+authors:
+  - family-names: "Janse van Rensburg"
+    given-names: "Stefan"
+references:
+  - type: article
+    title: "IdeaLens: Detecting AI Ideas in Long-form Writing"
+    year: 2026
+    url: "https://arxiv.org/abs/2610.06778"
+    identifiers: [{ type: other, value: "arXiv:2610.06778" }]
+    authors:
+      - { family-names: Rajendhran, given-names: Rishanth }
+      - { family-names: Choi, given-names: Minjoon }
+      - { family-names: Russell, given-names: Jenna }
+      - { family-names: Namuduri, given-names: Ramya }
+      - { family-names: Bölöni-Turgut, given-names: Deniz }
+      - { family-names: Karpinska, given-names: Marzena }
+      - { family-names: Wieting, given-names: John }
+      - { family-names: Iyyer, given-names: Mohit }
+  - type: article
+    title: "Frontier models need only one text to unmask its human or AI author"
+    year: 2026
+    url: "https://arxiv.org/abs/2611.26216"
+    identifiers: [{ type: other, value: "arXiv:2611.26216" }]
+    authors:
+      - { family-names: Desai, given-names: Atrey }
+      - { family-names: Bölöni-Turgut, given-names: Deniz }
+      - { family-names: Brassington, given-names: Ty }
+      - { family-names: Choi, given-names: Minjoon }
+      - { family-names: Russell, given-names: Jenna }
+      - { family-names: Rajendhran, given-names: Rishanth }
+      - { family-names: Emi, given-names: Bradley }
+      - { family-names: Gonen, given-names: Hila }
+      - { family-names: Daumé, given-names: Hal, name-suffix: III }
+      - { family-names: Wieting, given-names: John }
+      - { family-names: Karpinska, given-names: Marzena }
+      - { family-names: Iyyer, given-names: Mohit }

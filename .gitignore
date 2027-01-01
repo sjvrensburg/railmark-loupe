@@ -1,0 +1,11 @@
+__pycache__/
+*.egg-info/
+dist/
+.venv/
+
+# Never commit anyone's document, or what the tool wrote about it.
+*.pdf
+*-loupe/
+scores.jsonl
+plan.json
+report.md

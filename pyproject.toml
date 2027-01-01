@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "railmark-loupe"
+dynamic = ["version"]
+description = "A companion to RailMark that shows authors which passages of a draft may read as AI-written, and why"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT AND Apache-2.0"
+license-files = ["LICENSE", "LICENSES/*", "NOTICE"]
+authors = [{ name = "Stefan Janse van Rensburg" }]
+dependencies = []
+
+[project.scripts]
+railmark-loupe = "railmark_loupe.cli:main"
+
+[project.urls]
+Repository = "https://github.com/sjvrensburg/railmark-loupe"
+RailMark = "https://github.com/sjvrensburg/railmark"
+
+[tool.hatch.version]
+path = "src/railmark_loupe/__init__.py"
+
+[tool.ruff]
+line-length = 120
